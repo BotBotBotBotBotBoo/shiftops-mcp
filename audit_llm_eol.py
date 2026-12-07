@@ -125,6 +125,36 @@ MODEL_RULES: List[Dict[str, Any]] = [
         "luna_trap_check": False,
         "notes": "Already retired on 2026-11-30 (returns 404). Replace immediately with claude-sonnet-5-5.",
     },
+    {
+        "id": "BEDROCK_CLAUDE_OPUS_41",
+        "vendor": "Amazon Bedrock",
+        "pattern": re.compile(r"anthropic\.claude-opus-4-1-20250805-v1:0"),
+        "retirement_date": "2027-01-08",
+        "replacement": "anthropic.claude-opus-5-5-v1:0",
+        "severity": "CRITICAL",
+        "luna_trap_check": False,
+        "notes": "Amazon Bedrock EOL on 2027-01-08 (returns ValidationException/404 after cutoff).",
+    },
+    {
+        "id": "BEDROCK_CLAUDE_SONNET_45",
+        "vendor": "Amazon Bedrock",
+        "pattern": re.compile(r"anthropic\.claude-sonnet-4-5-20250929-v1:0"),
+        "retirement_date": "2027-01-08",
+        "replacement": "anthropic.claude-sonnet-5-5-v1:0",
+        "severity": "HIGH",
+        "luna_trap_check": False,
+        "notes": "Enters higher-priced Bedrock Public Extended Access on 2027-01-08 (final EOL 2027-04-08).",
+    },
+    {
+        "id": "BEDROCK_CLAUDE_OPUS_45",
+        "vendor": "Amazon Bedrock",
+        "pattern": re.compile(r"anthropic\.claude-opus-4-5-20251101-v1:0"),
+        "retirement_date": "2027-02-23",
+        "replacement": "anthropic.claude-opus-5-5-v1:0",
+        "severity": "HIGH",
+        "luna_trap_check": False,
+        "notes": "Enters higher-priced Bedrock Public Extended Access on 2027-02-23 (final EOL 2027-05-23).",
+    },
 ]
 
 TRAP_PATTERNS: List[Tuple[str, re.Pattern[str], str]] = [

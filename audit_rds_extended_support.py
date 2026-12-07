@@ -138,6 +138,13 @@ def resolve_vcpus(instance_class: str) -> int:
     am = re.search(r"_(?:b|d|e|f)(\d+)", low)
     if am:
         return max(1, int(am.group(1)))
+    # GCP Cloud SQL format: db-custom-8-32768 / db-n1-standard-4 / db-perf-optimized-N-16
+    gm = re.search(r"db-custom-(\d+)-", low)
+    if gm:
+        return max(1, int(gm.group(1)))
+    gm2 = re.search(r"db-(?:n1-(?:standard|highmem)|perf-optimized-n)-(\d+)\b", low)
+    if gm2:
+        return max(1, int(gm2.group(1)))
     return 2
 
 
@@ -168,7 +175,7 @@ def normalize_major(engine: str, version: str) -> str:
 
 
 def extract_hcl_blocks(text: str) -> List[Dict[str, Any]]:
-    """Lightweight brace-balanced HCL block extractor for RDS/Aurora/Azure PG resources & modules."""
+    """Lightweight brace-balanced HCL block extractor for RDS/Aurora/Azure PG/GCP Cloud SQL resources & modules."""
     header_re = re.compile(
         r"""^\s*(resource|module)\s+"([^"]+)"(?:\s+"([^"]+)")?\s*\{""",
         re.MULTILINE,
@@ -182,6 +189,7 @@ def extract_hcl_blocks(text: str) -> List[Dict[str, Any]]:
             "aws_db_instance",
             "aws_rds_cluster",
             "azurerm_postgresql_flexible_server",
+            "google_sql_database_instance",
         }:
             continue
         start_idx = m.end()
@@ -267,6 +275,59 @@ def classify_db(
             "projected_12m_surcharge_usd": round(annual_usd if annual_usd > 0 else (billed_vcpus * AZURE_VCORE_ANNUAL if status == "STANDARD_EXPIRING_SOON" else 0.0), 2),
             "target_lts": "16",
             "upgrade_path": [major, "16"] if major != "16" else [major],
+        }
+
+    if cloud == "GCP":
+        gcp_cal = {
+            ("mysql", "5.7"): ("2025-05-01", "2027-02-01", "8.4", ["5.7", "8.0", "8.4"]),
+            ("mysql", "8.0"): ("2027-01-01", "2029-01-01", "8.4", ["8.0", "8.4"]),
+            ("postgres", "11"): ("2025-05-01", "2027-02-01", "16", ["11", "16"]),
+            ("postgres", "12"): ("2025-05-01", "2027-02-01", "16", ["12", "16"]),
+            ("postgres", "13"): ("2026-05-01", "2028-05-01", "16", ["13", "16"]),
+            ("postgres", "14"): ("2027-05-01", "2029-05-01", "16", ["14", "16"]),
+        }
+        ginfo = gcp_cal.get((engine, major))
+        if not ginfo:
+            return {
+                "status": "STANDARD_OK",
+                "severity": "INFO",
+                "standard_end": "2028-11-01",
+                "y3_start": "N/A",
+                "rate_per_vcpu_hr_usd": 0.0,
+                "billed_vcpus": billed_vcpus,
+                "monthly_surcharge_usd": 0.0,
+                "annual_surcharge_usd": 0.0,
+                "projected_12m_surcharge_usd": 0.0,
+                "target_lts": "8.4" if engine == "mysql" else "16",
+                "upgrade_path": [major],
+            }
+        paid_from, y3_dt, tgt, upath = ginfo
+        d_paid = (datetime.date.fromisoformat(paid_from) - today).days
+        d_y3 = (datetime.date.fromisoformat(y3_dt) - today).days
+        if d_y3 <= 0:
+            status, sev, rate = "GCP_EXTENDED_Y3_BILLING_NOW", "CRITICAL", 0.20
+        elif d_paid <= 0:
+            status = "GCP_EXTENDED_DOUBLING_FEB_2027" if d_y3 <= 120 else "GCP_EXTENDED_BILLING_NOW"
+            sev, rate = "CRITICAL", 0.10
+        elif d_paid <= 120:
+            status, sev, rate = "STANDARD_EXPIRING_SOON", "HIGH", 0.0
+        else:
+            status, sev, rate = "STANDARD_OK", "INFO", 0.0
+        mo = billed_vcpus * rate * HOURS_PER_MONTH
+        yr = billed_vcpus * rate * HOURS_PER_YEAR
+        proj = yr if yr > 0 else (billed_vcpus * 0.10 * HOURS_PER_YEAR if status == "STANDARD_EXPIRING_SOON" else 0.0)
+        return {
+            "status": status,
+            "severity": sev,
+            "standard_end": paid_from,
+            "y3_start": y3_dt,
+            "rate_per_vcpu_hr_usd": rate,
+            "billed_vcpus": billed_vcpus,
+            "monthly_surcharge_usd": round(mo, 2),
+            "annual_surcharge_usd": round(yr, 2),
+            "projected_12m_surcharge_usd": round(proj, 2),
+            "target_lts": tgt,
+            "upgrade_path": upath,
         }
 
     cal = AWS_RDS_CALENDAR.get((engine, major))
@@ -370,21 +431,44 @@ def audit_directory(root: pathlib.Path, today: Optional[datetime.date] = None) -
 
         for blk in blocks:
             body = blk["body"]
-            cloud = "AZURE" if blk["type"] == "azurerm_postgresql_flexible_server" else "AWS"
-            raw_engine = "postgres" if cloud == "AZURE" else parse_attr(body, ["engine"])
-            raw_ver = parse_attr(body, ["engine_version", "version"])
-            if not raw_ver:
-                continue
-            if not raw_engine:
-                raw_engine = "mysql" if "." in raw_ver and raw_ver.startswith(("5.", "8.")) else "postgres"
+            if blk["type"] == "azurerm_postgresql_flexible_server":
+                cloud = "AZURE"
+            elif blk["type"] == "google_sql_database_instance":
+                cloud = "GCP"
+            else:
+                cloud = "AWS"
+
+            if cloud == "GCP":
+                db_ver = parse_attr(body, ["database_version"]).upper()
+                if not db_ver:
+                    continue
+                if db_ver.startswith("MYSQL_"):
+                    raw_engine = "mysql"
+                    raw_ver = db_ver.replace("MYSQL_", "").replace("_", ".")
+                elif db_ver.startswith("POSTGRES_"):
+                    raw_engine = "postgres"
+                    raw_ver = db_ver.replace("POSTGRES_", "").replace("_", ".")
+                else:
+                    continue
+            else:
+                raw_engine = "postgres" if cloud == "AZURE" else parse_attr(body, ["engine"])
+                raw_ver = parse_attr(body, ["engine_version", "version"])
+                if not raw_ver:
+                    continue
+                if not raw_engine:
+                    raw_engine = "mysql" if "." in raw_ver and raw_ver.startswith(("5.", "8.")) else "postgres"
 
             engine = normalize_engine(raw_engine)
             if engine not in {"mysql", "postgres"}:
                 continue
             major = normalize_major(engine, raw_ver)
-            inst_class = parse_attr(body, ["instance_class", "sku_name"]) or "db.m6g.large"
+            inst_class = parse_attr(body, ["instance_class", "sku_name", "tier"]) or "db.m6g.large"
             vcpus = resolve_vcpus(inst_class)
-            multi_az = parse_attr(body, ["multi_az"]) == "true" or blk["type"] == "aws_rds_cluster"
+            multi_az = (
+                parse_attr(body, ["multi_az"]) == "true"
+                or blk["type"] == "aws_rds_cluster"
+                or parse_attr(body, ["availability_type"]).upper() == "REGIONAL"
+            )
             lifecycle = parse_attr(body, ["engine_lifecycle_support"])
             disabled_opt_out = lifecycle == "open-source-rds-extended-support-disabled"
 

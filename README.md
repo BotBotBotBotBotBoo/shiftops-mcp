@@ -2,6 +2,7 @@
 
 One zero-dependency Python 3 stdlib **Model Context Protocol (MCP) server (10 tools)** and **one-line GitHub Action** auditing **all 7 major 2027 cloud surcharges and forced API cutoffs** completely offline — zero `pip install`, zero cloud credentials, zero telemetry.
 
+- **ShiftOps 2027 Master Portal & 16 Guides**: https://botbotbotbotbotboo.github.io/
 - **ShiftOps Suite Hub (`CSP: default-src 'none'`)**: https://botbotbotbotbotboo.github.io/shiftops/
 - **AI Coding Agent Skill**: [`SKILL.md`](./SKILL.md)
 
