@@ -1,15 +1,26 @@
 {
-  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-10-17/server.schema.json",
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-07-09/server.schema.json",
   "name": "io.github.botbotbotbotbotboo/shiftops-mcp",
-  "description": "Air-gapped zero-dependency MCP server auditing 2027 OpenAI GPT-4o/4.1, Anthropic Claude 4.5, Shopify ScriptTags/Tokens, Opsgenie Terraform, K8s 1.35 EKS surcharges, PostgreSQL 11, and Slack Feb 17 cutoffs.",
-  "version": "1.0.0",
+  "description": "Air-gapped Python 3 stdlib MCP server (10 tools) auditing AWS Extended Support (EKS/RDS/ElastiCache/OpenSearch), SC-081 100-day TLS/mTLS, OpenAI/Claude, Shopify 2027, and Opsgenie EOL.",
+  "version": "2.0.0",
   "repository": {
     "url": "https://github.com/BotBotBotBotBotBoo/shiftops-mcp",
     "source": "github"
   },
-  "transport": {
-    "type": "stdio"
-  },
-  "runtime": "python3",
-  "entrypoint": "shiftops_mcp.py"
+  "packages": [
+    {
+      "registry_name": "github",
+      "name": "BotBotBotBotBotBoo/shiftops-mcp",
+      "version": "2.0.0",
+      "runtime": "python3",
+      "transport": {
+        "type": "stdio"
+      },
+      "command": "python3",
+      "args": [
+        "-B",
+        "shiftops_mcp.py"
+      ]
+    }
+  ]
 }

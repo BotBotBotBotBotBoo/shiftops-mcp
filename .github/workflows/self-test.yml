@@ -1,0 +1,23 @@
+name: Offline MCP v2 & All-in-One CI Self-Test
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run All-in-One CLI Smoke Test
+        run: python3 -B run_all_2027_ci.py --path .
+      - name: Verify MCP JSON-RPC 10 Tools
+        run: |
+          python3 -B -c 'import json, subprocess; p = subprocess.run(["python3","-B","shiftops_mcp.py"], input=json.dumps({"jsonrpc":"2.0","id":1,"method":"tools/list"})+"\n", text=True, capture_output=True, check=True); d = json.loads(p.stdout.strip()); assert len(d["result"]["tools"]) == 10; print("MCP v2 10 tools OK")'

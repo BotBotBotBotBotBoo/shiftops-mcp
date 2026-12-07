@@ -1,0 +1,32 @@
+name: "ShiftOps All-in-One 2027 FinOps & Cutoff Auditor"
+description: "One-step air-gapped CI audit for 2027 AWS Extended Support (EKS/RDS/ElastiCache), 100-day TLS, OpenAI, Shopify & Opsgenie."
+author: "ShiftOps"
+branding:
+  icon: "shield"
+  color: "blue"
+inputs:
+  path:
+    description: "Repository directory to audit across all 7 2027 FinOps and API cutoff engines"
+    required: false
+    default: "."
+  fail-on-findings:
+    description: "Fail the workflow if active AWS Extended Support bleed or 2027 cutoff risks exist"
+    required: false
+    default: "false"
+runs:
+  using: "composite"
+  steps:
+    - name: Run ShiftOps All-in-One 2027 Audit
+      shell: bash
+      env:
+        INPUT_PATH: ${{ inputs.path }}
+        INPUT_FAIL: ${{ inputs.fail-on-findings }}
+      run: |
+        FLAG=""
+        if [ "$INPUT_FAIL" = "true" ]; then
+          FLAG="--fail-on-findings"
+        fi
+        python3 -B "${{ github.action_path }}/run_all_2027_ci.py" \
+          --path "$INPUT_PATH" \
+          --bundle-199 "https://buy.polar.sh/polar_cl_RxlwymhWcuNVPvUFFPl3j3KDgv4YbfYjD0fkq1h46jU" \
+          $FLAG

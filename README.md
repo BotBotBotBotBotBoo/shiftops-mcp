@@ -1,55 +1,57 @@
-# ShiftOps MCP Server (`shiftops-mcp`) — Air-Gapped 2027 API & Cloud Cutoff Auditor
+# ShiftOps Unified Air-Gapped MCP Server & All-in-One 2027 GitHub Action (`v2.0.0`)
 
-One zero-dependency, 100% air-gapped **Model Context Protocol (MCP)** stdio server for **Claude Code**, **Cursor**, **Windsurf**, and **Codex CLI** that audits any repository across **6 major 2027 shutdowns & hidden cloud surcharges** in milliseconds — with **zero `pip install` and zero outbound network calls**.
+One zero-dependency Python 3 stdlib **Model Context Protocol (MCP) server (10 tools)** and **one-line GitHub Action** auditing **all 7 major 2027 cloud surcharges and forced API cutoffs** completely offline — zero `pip install`, zero cloud credentials, zero telemetry.
 
-## What `shiftops-mcp` Audits Offline
-
-| Tool | Cutoffs & Financial Traps Detected | Companion Repo / Web Tool |
-| --- | --- | --- |
-| `audit_all_2027_cutoffs` | Runs all auditors below in one call + estimates EKS Extended Support tax | [ShiftOps Hub](https://botbotbotbotbotboo.github.io/shiftops/) |
-| `audit_llm_deprecations` | OpenAI `gpt-4o`/`gpt-4.1`/`ft:*` (**2027-01-14**), Anthropic `claude-opus-4-5` (**2027-01-22**), `gpt-6-luna` `temperature`/`tools`/`max_tokens` traps, n8n JSON | [`llm-deprecation-guard`](https://github.com/BotBotBotBotBotBoo/llm-deprecation-guard) |
-| `audit_shopify_2027` | Shopify Expiring Tokens (**2027-01-01** / `403` **2027-04-01**), ScriptTags removed (**2027-03-01**), storefront `asyncLoad` Web Pixel vs App Embed | [`shopify-scripttag-migrator`](https://github.com/BotBotBotBotBotBoo/shopify-scripttag-migrator) |
-| `audit_opsgenie_terraform` | Atlassian Opsgenie EOL (**2027-04-05**), all 16 `atlassian-operations_*` `imports.tf` mappings & JSM Premium/Enterprise tier traps | [`shiftops`](https://github.com/BotBotBotBotBotBoo/shiftops) |
-| `audit_infra_2027` | Kubernetes 1.34/1.35 EOL (**2027-02-28**) & AWS EKS Extended Support (**$5,256/yr per cluster**), PostgreSQL 11 EOL (**2027-03-31**), Slack GET/HEAD body (**2027-02-17**) | Built-in |
-| `get_pro_cli_catalog` | Structured links for air-gapped automated migration Pro CLIs | Polar.sh Instant Download |
+- **ShiftOps Suite Hub (`CSP: default-src 'none'`)**: https://botbotbotbotbotboo.github.io/shiftops/
+- **AI Coding Agent Skill**: [`SKILL.md`](./SKILL.md)
 
 ---
 
-## 30-Second Setup (Zero `pip install` Required)
+## One-Line All-in-One GitHub Action Usage
 
-```bash
-git clone https://github.com/BotBotBotBotBotBoo/shiftops-mcp.git
-```
+```yaml
+name: ShiftOps 2027 FinOps & Cutoff Audit
+on: [push, pull_request]
 
-### Claude Code
-```bash
-claude mcp add shiftops-2027 -- python3 -B /path/to/shiftops-mcp/shiftops_mcp.py
-```
-
-### Cursor (`.cursor/mcp.json`) / Claude Desktop
-```json
-{
-  "mcpServers": {
-    "shiftops-2027": {
-      "command": "python3",
-      "args": ["-B", "/path/to/shiftops-mcp/shiftops_mcp.py"]
-    }
-  }
-}
+jobs:
+  shiftops:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: BotBotBotBotBotBoo/shiftops-mcp@v2
+        with:
+          path: "."
+          fail-on-findings: "false"
 ```
 
 ---
 
-## Automated Air-Gapped Migration Pro CLIs (Instant ZIP Delivery)
+## 10 MCP Tools Included (Claude Code / Cursor / Windsurf / Codex CLI)
 
-- **ShiftOps 2027 All-Access Pro CLI Bundle ($149 one-time — $227 value, instant 3-ZIP download)**: [Get All-Access Bundle](https://buy.polar.sh/polar_cl_XtYneJsYOTmSLEGjcamngFrqgPRouScVEtR9V3XGe9j)
-- **ModelShift Pro Auto-Codemod CLI ($49)**: [Instant Download](https://buy.polar.sh/polar_cl_ECYcIVD3nzp8q803kVxFkpCqoeNr5yxdVdVJ84D79yx)
-- **ShopifyShift Pro Migration CLI ($79)**: [Instant Download](https://buy.polar.sh/polar_cl_RUHy7VmQWAGBTbIoWA6vmXcXmKelLxjWtYrIS3IcItL)
-- **OpsShift Pro Terraform CLI ($99)**: [Instant Download](https://buy.polar.sh/polar_cl_SMbyHncgKGWiURLVIoobpbPATSAS8Es1hKLxp0F8YSS)
+| Tool | What It Audits Offline |
+| --- | --- |
+| `audit_all_2027_cutoffs` | Panoramic scan computing Total Annual AWS Extended Support Bleed + all 2027 risks |
+| `audit_eks_extended_support` | AWS EKS / GKE / AKS 6x Extended Support (`$438/mo` vs `$73/mo`; EKS 1.34 Dec 2, 2026) |
+| `audit_rds_extended_support` | AWS RDS / Aurora & Azure PG (`$876-$1,752/vCPU/yr`, Multi-AZ 2x, MySQL 8.0 & PG 11–14) |
+| `audit_elasticache_valkey` | ElastiCache Redis 4/5/6 (`+80%` Feb 1, 2027), Valkey `-20%` savings & OpenSearch `2x` |
+| `audit_tls_sc081_mtls` | CA/B SC-081 100-day TLS (Mar 15, 2027) & Chrome/Sectigo/DigiCert `clientAuth` EKU ban |
+| `audit_llm_deprecations` | OpenAI `gpt-4o`/`4.1` (Jan 14, 2027), Claude 4.5 (Jan 22, 2027) & `gpt-6-luna` traps |
+| `audit_shopify_2027` | Shopify Expiring OAuth Tokens (Jan 1) & Storefront `ScriptTag` removal (Mar 1, 2027) |
+| `audit_opsgenie_terraform` | Atlassian Opsgenie EOL (Apr 5, 2027) -> 16 `atlassian-operations_*` mappings |
+| `audit_infra_2027` | Slack Web API Feb 17, 2027 `GET`/`HEAD` & legacy infra checks |
+| `get_pro_cli_catalog` | Structured catalog of all 7 offline Pro CLIs (`$29`–`$99`) & Bundles |
+
+---
+
+## Commercial Offline Remediation CLIs & Bundles (Instant ZIP Delivery)
+
+- **ShiftOps 2027 Ultimate Complete Suite ($199 — All 7 Pro CLIs, $343 value)**: [Get All-7 Complete Suite](https://buy.polar.sh/polar_cl_RxlwymhWcuNVPvUFFPl3j3KDgv4YbfYjD0fkq1h46jU)
+- **AWS Extended Support FinOps Trifecta Bundle ($69 — EKS + RDS + Valkey, 3 ZIPs)**: [Get AWS FinOps Bundle](https://buy.polar.sh/polar_cl_E1MRknWo7DtQwd2ul0OIHPgqJmCQLeS0rqH0V1l7o0X)
+- **2027 API Migration Bundle ($149 — OpsShift + ModelShift + ShopifyShift, 3 ZIPs)**: [Get API Migration Bundle](https://buy.polar.sh/polar_cl_XtYneJsYOTmSLEGjcamngFrqgPRouScVEtR9V3XGe9j)
+- Individual Pro CLIs starting at **$29** (`EKSGuard`, `RDSGuard`, `ValkeyShift`, `CertShift`).
 
 ---
 
 ## Security & Privacy
 
-- **Zero External Dependencies**: Pure Python 3 standard library JSON-RPC 2.0 over stdio.
-- **100% Air-Gapped**: Reads local repository files only; never sends source code, `.tfstate`, `.env`, or storefront HTML over the network.
+- **Zero Outbound Network Calls**: 100% Python 3 stdlib; your source code and Terraform state never leave your machine or CI runner.

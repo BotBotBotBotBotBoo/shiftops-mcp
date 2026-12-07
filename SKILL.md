@@ -1,17 +1,40 @@
 ---
-name: shiftops-2027-panoramic-audit-mcp
-description: Zero-dependency air-gapped MCP server auditing all major 2027 API and infrastructure shutdowns (OpenAI GPT-4o/4.1 Jan 14, Anthropic Claude 4.5 Jan 22, Shopify Tokens Jan 1 & ScriptTags Mar 1, Opsgenie Terraform Apr 5, K8s 1.34/1.35 EKS surcharge, PG 11 EOL, Slack Feb 17).
+name: shiftops-all-in-one-2027-audit
+description: Unified air-gapped MCP server (10 tools) and one-step CLI auditing all 7 major 2027 cloud surcharges and breaking cutoffs: AWS EKS 6x ($438/mo), AWS RDS/Aurora ($876-$1,752/vCPU/yr), ElastiCache +80%/Valkey -20% & OpenSearch 2x, SC-081 100-day TLS & Chrome clientAuth EKU mTLS ban, OpenAI GPT-4o/4.1 & Claude 4.5, Shopify 2027 ScriptTags/Tokens, and Opsgenie Terraform EOL.
 ---
 
-# ShiftOps 2027 Panoramic Audit MCP Server
+# ShiftOps Unified 2027 FinOps & Breaking-Cutoff Audit Skill (v2.0.0)
 
-Run `python3 -B shiftops_mcp.py` as a stdio MCP server (zero pip dependencies, zero outbound network calls).
+Run one zero-dependency Python 3 stdlib command (or attach `shiftops_mcp.py` as a stdio MCP server) to audit any repository offline across all 7 2027 cutoffs and active AWS Extended Support surcharges.
 
-## Exposed Tools
+## Step 1: One-Shot Repository Scan
 
-- `audit_all_2027_cutoffs(path)` — Single-shot scan across all 6 cutoff families.
-- `audit_llm_deprecations(path)` — OpenAI `gpt-4o`/`gpt-4.1`/`ft:*`, Azure `2024-05-13`, Anthropic `claude-opus-4-5`, `gpt-6-luna` parameter traps.
-- `audit_shopify_2027(path)` — Shopify `ScriptTag` mutations, `asyncLoad` HTML classification, and expiring OAuth tokens.
-- `audit_opsgenie_terraform(path)` — Opsgenie -> `atlassian-operations_*` 16-resource Terraform mapping & JSM tier traps.
-- `audit_infra_2027(path)` — Kubernetes 1.34/1.35 EKS Extended Support (`$5,256/yr/cluster`), PostgreSQL 11 EOL, and Slack Feb 17 GET/HEAD body rejection.
-- `get_pro_cli_catalog()` — Returns automated offline migration Pro CLI bundles.
+```bash
+python3 -B run_all_2027_ci.py --path . --json-out ./shiftops_2027_report.json
+```
+
+## Step 2: MCP Server Registration (Claude Code / Cursor / Codex CLI)
+
+```json
+{
+  "mcpServers": {
+    "shiftops": {
+      "command": "python3",
+      "args": ["-B", "/path/to/shiftops-mcp/shiftops_mcp.py"]
+    }
+  }
+}
+```
+
+## Tools Exposed (10 Tools)
+
+1. `audit_all_2027_cutoffs` — Combined annual AWS Extended Support bleed + all 2027 outage risks.
+2. `audit_eks_extended_support` — EKS 1.31–1.35 `$438/mo` 6x tax & Terraform `STANDARD` opt-in.
+3. `audit_rds_extended_support` — RDS/Aurora MySQL 5.7/8.0 & PG 11–14 Multi-AZ vCPU tax.
+4. `audit_elasticache_valkey` — ElastiCache Redis 4/5/6 +80% tax, Valkey -20% switch & OpenSearch 2x.
+5. `audit_tls_sc081_mtls` — CA/B SC-081 100-day TLS & Sectigo/DigiCert/Chrome `clientAuth` EKU ban.
+6. `audit_llm_deprecations` — OpenAI GPT-4o/4.1 & Anthropic Claude 4.5 cutoffs.
+7. `audit_shopify_2027` — Shopify Expiring OAuth Tokens & Storefront ScriptTag removal.
+8. `audit_opsgenie_terraform` — Opsgenie EOL -> 16 `atlassian-operations_*` mappings.
+9. `audit_infra_2027` — Slack Feb 17 GET/HEAD & legacy infra checks.
+10. `get_pro_cli_catalog` — Complete offline Pro CLI & Bundle catalog (`$29` / `$69` / `$149` / `$199`).
